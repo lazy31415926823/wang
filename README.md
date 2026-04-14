@@ -2,8 +2,155 @@
 
 这是一个面向嵌入式 MCU 开发的 Nix 工具链模板工程，当前目标是提供统一的 `nix develop + CMake + VS Code task/debug` 开发入口。
 
-## Windows 用户应该做什么
+## Windows 用户怎么办，~~只有天知道~~
 
+对从零开始的 Windows 用户，使用这个模板最简单的办法就是：
+
+`Windows` -> `WSL2` -> `Ubuntu` -> `Nix` -> `VS Code + WSL` -> 打开本工程
+
+
+- 不要在纯 `PowerShell` / `CMD` 里直接开发这个模板
+- 不要把工程长期放在 `C:\...` 再从 WSL 里走 `/mnt/c/...`
+- 正确姿势是：**工具链和源码都放在 WSL 的 Linux 环境里，VS Code 通过 WSL 远程打开**
+
+### 最短上手步骤
+
+1. 在 Windows 上安装 `WSL2 + Ubuntu`
+
+以管理员身份打开 `PowerShell`，执行：
+
+```powershell
+wsl --install
+```
+
+执行完后重启电脑。  
+如果 `wsl --install` 没有真正开始安装，而只是打印帮助信息，可以改用：
+
+```powershell
+wsl --install -d Ubuntu
+```
+
+如果安装卡在 `0.0%`，可以改用：
+
+```powershell
+wsl --install --web-download -d Ubuntu
+```
+
+2. 第一次打开 Ubuntu，完成初始化
+
+首次启动 Ubuntu 时，系统会让你创建 Linux 用户名和密码。完成后执行：
+
+```bash
+sudo apt update
+sudo apt upgrade -y
+sudo apt install -y curl git xz-utils
+```
+
+3. 在 WSL 里安装 Nix
+
+这个模板是 `flake.nix` 驱动的。为了让新手少踩坑，Windows 侧我建议直接使用 **Determinate Nix**，因为它对 `nix develop` / flakes 更省心。
+
+在 Ubuntu 里执行：
+
+```bash
+curl --proto '=https' --tlsv1.2 -sSf -L https://install.determinate.systems/nix | sh -s -- install
+```
+
+装完后，关闭当前 Ubuntu 窗口，再重新打开一个新终端，然后确认：
+
+```bash
+nix --version
+```
+
+4. 在 Windows 上安装 VS Code 和插件
+
+建议安装：
+
+- `Visual Studio Code`
+- `Remote - WSL`
+- `Tasks`
+- `clangd`
+- `CMake Tools`
+- `Cortex-Debug`
+
+安装 VS Code 时，建议勾选 `Add to PATH`。这样你后面可以直接在 Ubuntu 终端里执行：
+
+```bash
+code .
+```
+
+5. 把工程放到 WSL 的 Linux 文件系统里
+
+推荐路径：
+
+```bash
+mkdir -p ~/projects
+cd ~/projects
+```
+
+然后把仓库放在这里，例如：
+
+```text
+/home/<你的用户名>/projects/nix-workspace-template
+```
+
+如果你是 `git clone` 仓库，就在 Ubuntu 里 clone；不要先 clone 到 Windows 的 `C:\Users\...` 再从 WSL 去用。
+
+6. 用 VS Code 以 WSL 模式打开工程
+
+进入项目目录后执行：
+
+```bash
+code .
+```
+
+第一次执行时，VS Code 会自动安装它在 WSL 里需要的组件。  
+成功后，你会看到：
+
+- 新的 VS Code 窗口打开
+- 左下角出现 `WSL` 标识
+
+看到 `WSL` 标识，才说明你现在真的是在正确环境里工作。
+
+7. 进入模板后怎么开始
+
+仓库打开后，可以先用这些 task：
+
+- `进入 Nix 开发环境`
+- `CMake 配置`
+- `CMake 构建`
+
+不过当前仓库还是模板骨架，所以如果第一次 `CMake 配置` 报下面这些错，不代表环境没装好：
+
+- `src/` 里还没有你自己的 `.c` 文件
+- `project/linker.ld` 还没有提供
+
+也就是说，**环境就绪** 和 **工程内容完整** 是两回事。
+
+### 你们只需要记住的问题
+
+1. `code .` 打开后左下角没有 `WSL`
+
+这说明你还是在 Windows 本地窗口里，不是在 WSL 窗口里。  
+这时请用 VS Code 命令面板执行：
+
+- `WSL: Connect to WSL`
+- 或 `WSL: Reopen Folder in WSL`
+
+2. `nix develop` 正常，但 `CMake 配置` 失败
+
+这通常不是 Nix 坏了，而是模板还没补齐最小工程内容。你还需要：
+
+- 添加 `src/main.c`
+- 添加 `project/linker.ld`
+
+### 参考资料
+
+- Microsoft Learn: [Install WSL](https://learn.microsoft.com/en-us/windows/wsl/install)
+- Microsoft Learn: [Use systemd with WSL](https://learn.microsoft.com/en-us/windows/wsl/systemd)
+- Microsoft Learn: [Work across Windows and Linux file systems](https://learn.microsoft.com/en-us/windows/wsl/filesystems)
+- VS Code: [Developing in WSL](https://code.visualstudio.com/docs/remote/wsl)
+- Determinate Systems: [Install Determinate Nix](https://manual.determinate.systems/installation/index.html)
 
 
 
@@ -60,10 +207,15 @@
 
 ## 首次使用
 
-~~首先，你需要安装Visual Studio Code~~
+先安装 `Visual Studio Code`。如果你是 Windows 用户，建议安装时勾选 `Add to PATH`，这样后面可以直接在 Ubuntu / WSL 终端里执行：
 
-安装以下 VS Code 插件：
+```bash
+code .
+```
 
+建议安装以下 VS Code 插件：
+
+- `Remote - WSL`（Windows 用户建议安装；通过 WSL 打开工程要用它）
 - `clangd` （C/C++ 语法检查）
 - `CMake Tools`（CMake 配置和构建）
 - `Cortex-Debug`（片上调试）
