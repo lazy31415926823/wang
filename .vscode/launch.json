@@ -6,7 +6,7 @@
       "request": "launch",
       "cwd": "${workspaceFolder}",
       "executable": "${config:cmake.buildDirectory}/null_proj.elf",
-      "preLaunchTask": "Debug Build",
+      "preLaunchTask": "调试前构建",
       "device": "STM32F103C8T6",
       "servertype": "openocd",
       "serverpath": "${workspaceFolder}/.vscode/nix-openocd",

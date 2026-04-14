@@ -2,7 +2,7 @@
   "version": "2.0.0",
   "tasks": [
     {
-      "label": "Enter Nix Dev Shell",
+      "label": "进入 Nix 开发环境",
       "type": "shell",
       "command": "${workspaceFolder}/.vscode/nix-develop",
       "presentation": {
@@ -16,7 +16,7 @@
       }
     },
     {
-      "label": "CMake Configure",
+      "label": "CMake 配置",
       "type": "shell",
       "command": "${workspaceFolder}/.vscode/nix-cmake",
       "args": [
@@ -35,7 +35,7 @@
       "problemMatcher": []
     },
     {
-      "label": "CMake Build",
+      "label": "CMake 构建",
       "type": "shell",
       "command": "${workspaceFolder}/.vscode/nix-cmake",
       "args": [
@@ -45,7 +45,7 @@
         "all"
       ],
       "dependsOn": [
-        "CMake Configure"
+        "CMake 配置"
       ],
       "dependsOrder": "sequence",
       "group": {
@@ -72,15 +72,15 @@
       }
     },
     {
-      "label": "Debug Build",
+      "label": "调试前构建",
       "dependsOn": [
-        "CMake Build"
+        "CMake 构建"
       ],
       "dependsOrder": "sequence",
       "problemMatcher": []
     },
     {
-      "label": "Flash",
+      "label": "烧录固件",
       "type": "shell",
       "command": "${workspaceFolder}/.vscode/nix-openocd",
       "args": [
@@ -92,7 +92,7 @@
         "program ${config:cmake.buildDirectory}/null_proj.elf verify reset exit"
       ],
       "dependsOn": [
-        "CMake Build"
+        "CMake 构建"
       ],
       "dependsOrder": "sequence",
       "options": {
@@ -101,7 +101,7 @@
       "problemMatcher": []
     },
     {
-      "label": "Clean",
+      "label": "清理构建产物",
       "type": "shell",
       "command": "${workspaceFolder}/.vscode/nix-cmake",
       "args": [
