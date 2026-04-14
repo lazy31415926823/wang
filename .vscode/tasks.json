@@ -87,7 +87,7 @@
         "-f",
         "interface/cmsis-dap.cfg",
         "-f",
-        "target/stm32f1x.cfg",
+        "target/stm32f4x.cfg",
         "-c",
         "program ${config:cmake.buildDirectory}/null_proj.elf verify reset exit"
       ],

@@ -24,11 +24,26 @@ set(LINKER_SCRIPT "${CMAKE_CURRENT_SOURCE_DIR}/linker.ld" CACHE FILEPATH
 )
 get_filename_component(LINKER_SCRIPT "${LINKER_SCRIPT}" ABSOLUTE BASE_DIR "${CMAKE_CURRENT_SOURCE_DIR}")
 
-# 目标平台相关宏改成泛用入口，不再硬编码 STM32F103xB。
+# 当前默认 MCU 基线按 STM32F4 / STM32F407/417 系列准备：
+# - Arm Cortex-M4
+# - 168 MHz
+# - 单精度 FPU
+# 这些默认值仍然都可以在配置阶段覆盖。
+set(TARGET_CPU "cortex-m4" CACHE STRING
+    "ARM CPU core used for code generation"
+)
+set(TARGET_FPU "fpv4-sp-d16" CACHE STRING
+    "Optional FPU model. Set to an empty string for targets without hardware FPU"
+)
+set(TARGET_FLOAT_ABI "hard" CACHE STRING
+    "Floating-point ABI passed to the compiler"
+)
+
+# 目标平台相关宏保留为可配置入口，但默认值收敛到 STM32F407xx。
 # 这里支持传入分号分隔的宏列表，例如：
-# -DTARGET_PLATFORM_DEFINITIONS=STM32F103xB
-# -DTARGET_PLATFORM_DEFINITIONS="STM32F103xB;USE_HAL_DRIVER"
-set(TARGET_PLATFORM_DEFINITIONS "" CACHE STRING
+# -DTARGET_PLATFORM_DEFINITIONS=STM32F407xx
+# -DTARGET_PLATFORM_DEFINITIONS="STM32F407xx;USE_HAL_DRIVER"
+set(TARGET_PLATFORM_DEFINITIONS "STM32F407xx" CACHE STRING
     "Optional semicolon-separated preprocessor definitions for the target MCU or platform"
 )
 
@@ -41,13 +56,24 @@ message(STATUS "compile_commands.json export : ${CMAKE_EXPORT_COMPILE_COMMANDS}"
 message(STATUS "Application source root : ${SRC_DIR}")
 message(STATUS "Optional support source root : ${LIB_DIR}")
 message(STATUS "Linker script : ${LINKER_SCRIPT}")
+message(STATUS "Target CPU : ${TARGET_CPU}")
+message(STATUS "Target FPU : ${TARGET_FPU}")
+message(STATUS "Target float ABI : ${TARGET_FLOAT_ABI}")
+message(STATUS "Target platform definitions : ${TARGET_PLATFORM_DEFINITIONS}")
 
-# Cortex-M3 + Thumb 指令集仍保持原模板的默认配置，不额外改动其他编译设置。
+# 当前默认编译目标按 STM32F4 / Cortex-M4 配置，同时保留可覆盖能力。
 set(MCU_FLAGS
-    -mcpu=cortex-m3
+    -mcpu=${TARGET_CPU}
     -mthumb
-    -mfloat-abi=soft
 )
+
+if(TARGET_FPU)
+    list(APPEND MCU_FLAGS -mfpu=${TARGET_FPU})
+endif()
+
+if(TARGET_FLOAT_ABI)
+    list(APPEND MCU_FLAGS -mfloat-abi=${TARGET_FLOAT_ABI})
+endif()
 
 # 这些选项只给 C 源码使用：
 # -Os：优先缩小代码体积

@@ -1,24 +1,23 @@
 {
   "configurations": [
     {
-      "name": "Debug with OpenOCD",
+      "name": "使用 OpenOCD 调试 (STM32F4)",
       "type": "cortex-debug",
       "request": "launch",
       "cwd": "${workspaceFolder}",
       "executable": "${config:cmake.buildDirectory}/null_proj.elf",
       "preLaunchTask": "调试前构建",
-      "device": "STM32F103C8T6",
+      "device": "STM32F407VG",
       "servertype": "openocd",
       "serverpath": "${workspaceFolder}/.vscode/nix-openocd",
       "gdbPath": "${workspaceFolder}/.vscode/nix-arm-none-eabi-gdb",
       "configFiles": [
         "interface/cmsis-dap.cfg",
-        "target/stm32f1x.cfg"
+        "target/stm32f4x.cfg"
       ],
       "searchDir": [],
       "interface": "swd",
       "runToEntryPoint": "main",
-      "svdFile": "${config:cmake.sourceDirectory}/STM32F103xx.svd",
       "showDevDebugOutput": "none"
     }
   ]
