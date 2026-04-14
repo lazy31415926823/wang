@@ -1,0 +1,50 @@
+{
+    "clangd.path": "nix",
+    "clangd.arguments": [
+        "develop",
+        "--quiet",
+        ".",
+        "--command",
+        "clangd",
+        "--background-index",
+        "--header-insertion=never",
+        "--compile-commands-dir=${workspaceFolder}/build",
+        "--query-driver=arm-none-eabi-*,/nix/store/*/bin/arm-none-eabi-*"
+    ],
+    "files.associations": {
+        "*.h": "c",
+        "*.c": "c"
+    },
+    "editor.formatOnSave": true,
+    "[c]": {
+        "editor.defaultFormatter": "llvm-vs-code-extensions.vscode-clangd"
+    },
+    "[cpp]": {
+        "editor.defaultFormatter": "llvm-vs-code-extensions.vscode-clangd"
+    },
+    "C_Cpp.intelliSenseEngine": "disabled", // 关闭微软插件
+    "terminal.integrated.profiles.linux": {
+        "bash (nix develop)": {
+            "path": "bash",
+            "args": [
+                "-lc",
+                "exec nix develop"
+            ],
+            "overrideName": true
+        }
+    },
+    "terminal.integrated.defaultProfile.linux": "bash (nix develop)",
+    "terminal.integrated.automationProfile.linux": {
+        "path": "bash",
+        "args": [
+            "-lc"
+        ]
+    },
+    "cmake.cmakePath": "${workspaceFolder}/.vscode/nix-cmake",
+    "cmake.sourceDirectory": "${workspaceFolder}/project",
+    "cmake.buildDirectory": "${workspaceFolder}/build",
+    "cmake.generator": "Ninja",
+    "cmake.configureSettings": {
+        "CMAKE_TOOLCHAIN_FILE": "${workspaceFolder}/project/arm-gnu-none-eabi.cmake"
+    }
+}

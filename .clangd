@@ -1,0 +1,30 @@
+# .clangd
+If:
+  PathMatch: .*\.h
+CompileFlags:
+  Add:
+    - -x
+    - c-header
+---
+If:
+  PathMatch: .*\.c
+CompileFlags:
+  Add:
+    - -x
+    - c
+---
+CompileFlags:
+  Compiler: arm-none-eabi-gcc
+  BuiltinHeaders: QueryDriver
+  Remove:
+    - --gcc-toolchain=*
+    - --target=*
+  Add:
+    - -std=c23
+    - -I.
+    - -ILibraries
+    - -mcpu=cortex-m3
+    - -mthumb
+    - -ffreestanding
+Diagnostics:
+  UnusedIncludes: None
